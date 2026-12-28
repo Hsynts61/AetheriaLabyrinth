@@ -32,6 +32,7 @@ namespace Aetheria.Player
         [Header("Görsel Referanslar")]
         public Transform visualRoot;
         public Light lanternLight;
+        public Aetheria.Maze.SpriteBillboard spriteBillboard;
 
         private Rigidbody rb;
         private Vector3 moveInput;
@@ -184,6 +185,12 @@ namespace Aetheria.Player
 
         private void UpdateVisualAnimation()
         {
+            if (spriteBillboard != null)
+            {
+                spriteBillboard.SetMotion(rb != null ? rb.linearVelocity : Vector3.zero, moveSpeed);
+                return;
+            }
+
             if (visualRoot == null) return;
 
             if (lastMoveDir.sqrMagnitude > 0.01f)

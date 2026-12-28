@@ -34,13 +34,13 @@ namespace Aetheria.Maze
             currentMazeRoot = new GameObject($"Maze_Level_{data.levelIndex}_{data.levelName}");
             currentMazeRoot.transform.SetParent(transform, false);
 
-            // Ortam ışığı ve sis atmosferi
+            // Ortam ışığı ve sis atmosferi (el çizimi dokuların canlı görünmesi için dengeli ışık)
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = data.ambientLightColor;
+            RenderSettings.ambientLight = Color.Lerp(data.ambientLightColor, Color.white, 0.32f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = data.fogColor;
-            RenderSettings.fogDensity = data.fogDensity;
+            RenderSettings.fogDensity = data.fogDensity * 0.72f;
 
             if (UnityEngine.Camera.main != null)
             {
@@ -48,11 +48,22 @@ namespace Aetheria.Maze
                 UnityEngine.Camera.main.clearFlags = CameraClearFlags.SolidColor;
             }
 
-            // Biyom materyalleri
-            Material wallMat = CharacterVisualBuilder.CreateStylizedMaterial(data.wallBaseColor, 0.08f, 0.28f);
-            Material wallCapMat = CharacterVisualBuilder.CreateStylizedMaterial(data.wallAccentColor, 0.15f, 0.42f);
-            Material floorMatA = CharacterVisualBuilder.CreateStylizedMaterial(data.floorBaseColor, 0.05f, 0.30f);
-            Material floorMatB = CharacterVisualBuilder.CreateStylizedMaterial(data.floorAltColor, 0.05f, 0.30f);
+            // El çizimi biyom dokularını Resources/Art/Biomes klasöründen yükle
+            Texture2D wallTex = Resources.Load<Texture2D>($"Art/Biomes/Biome{data.levelIndex}_Wall");
+            Texture2D floorTex = Resources.Load<Texture2D>($"Art/Biomes/Biome{data.levelIndex}_Floor");
+
+            Material wallMat = wallTex != null
+                ? CharacterVisualBuilder.CreateTexturedMaterial(wallTex, Color.white, 0.05f, 0.22f)
+                : CharacterVisualBuilder.CreateStylizedMaterial(data.wallBaseColor, 0.08f, 0.28f);
+            Material wallCapMat = wallTex != null
+                ? CharacterVisualBuilder.CreateTexturedMaterial(wallTex, Color.Lerp(Color.white, data.wallAccentColor, 0.38f), 0.12f, 0.35f)
+                : CharacterVisualBuilder.CreateStylizedMaterial(data.wallAccentColor, 0.15f, 0.42f);
+            Material floorMatA = floorTex != null
+                ? CharacterVisualBuilder.CreateTexturedMaterial(floorTex, Color.white, 0.04f, 0.24f)
+                : CharacterVisualBuilder.CreateStylizedMaterial(data.floorBaseColor, 0.05f, 0.30f);
+            Material floorMatB = floorTex != null
+                ? CharacterVisualBuilder.CreateTexturedMaterial(floorTex, new Color(0.92f, 0.92f, 0.94f), 0.04f, 0.24f)
+                : CharacterVisualBuilder.CreateStylizedMaterial(data.floorAltColor, 0.05f, 0.30f);
             Material glowMat = CharacterVisualBuilder.CreateStylizedMaterial(data.accentGlowColor, 0.1f, 0.8f, data.accentGlowColor, 2.2f);
             Material shardMat = CharacterVisualBuilder.CreateStylizedMaterial(new Color(0.22f, 0.90f, 1f), 0.2f, 0.9f, new Color(0.18f, 0.85f, 1f), 2.1f);
             Material keyMat = CharacterVisualBuilder.CreateStylizedMaterial(new Color(1f, 0.80f, 0.20f), 0.7f, 0.85f, new Color(1f, 0.72f, 0.14f), 2.4f);

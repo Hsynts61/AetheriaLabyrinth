@@ -32,6 +32,7 @@ namespace Aetheria.EditorTools
         public static void SetupEntireProject()
         {
             EnsureFolders();
+            ConfigureImportedTextures();
 
             LevelDataSO level1 = CreateOrUpdateLevel1();
             LevelDataSO level2 = CreateOrUpdateLevel2();
@@ -55,6 +56,50 @@ namespace Aetheria.EditorTools
         {
             if (!Directory.Exists(LevelsFolder)) Directory.CreateDirectory(LevelsFolder);
             if (!Directory.Exists(ScenesFolder)) Directory.CreateDirectory(ScenesFolder);
+        }
+
+        private static void ConfigureImportedTextures()
+        {
+            string[] charPaths =
+            {
+                "Assets/Resources/Art/Characters/Lira.png",
+                "Assets/Resources/Art/Characters/AshWisp.png",
+                "Assets/Resources/Art/Characters/ThornStalker.png",
+                "Assets/Resources/Art/Characters/VoidArbiter.png"
+            };
+
+            foreach (string path in charPaths)
+            {
+                TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (importer == null) continue;
+                importer.textureType = TextureImporterType.Default;
+                importer.alphaSource = TextureImporterAlphaSource.FromInput;
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = false;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.filterMode = FilterMode.Bilinear;
+                importer.SaveAndReimport();
+            }
+
+            string[] biomePaths =
+            {
+                "Assets/Resources/Art/Biomes/Biome1_Wall.png",
+                "Assets/Resources/Art/Biomes/Biome1_Floor.png",
+                "Assets/Resources/Art/Biomes/Biome2_Wall.png",
+                "Assets/Resources/Art/Biomes/Biome2_Floor.png",
+                "Assets/Resources/Art/Biomes/Biome3_Wall.png",
+                "Assets/Resources/Art/Biomes/Biome3_Floor.png"
+            };
+
+            foreach (string path in biomePaths)
+            {
+                TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (importer == null) continue;
+                importer.textureType = TextureImporterType.Default;
+                importer.wrapMode = TextureWrapMode.Repeat;
+                importer.filterMode = FilterMode.Bilinear;
+                importer.SaveAndReimport();
+            }
         }
 
         private static LevelDataSO LoadOrCreateLevelAsset(string path)
@@ -222,7 +267,7 @@ namespace Aetheria.EditorTools
             Light dirLight = lightObj.AddComponent<Light>();
             dirLight.type = LightType.Directional;
             dirLight.color = new Color(0.86f, 0.90f, 1.0f);
-            dirLight.intensity = 0.65f;
+            dirLight.intensity = 0.95f;
             dirLight.shadows = LightShadows.Soft;
             lightObj.transform.rotation = Quaternion.Euler(52f, -35f, 0f);
 

@@ -23,6 +23,7 @@ namespace Aetheria.Enemies
         [Header("Görsel Referanslar")]
         public Transform visualRoot;
         public Transform rotatingHalo; // VoidArbiter için dönen altın hale
+        public Aetheria.Maze.SpriteBillboard spriteBillboard;
 
         private Rigidbody rb;
         private Transform playerTransform;
@@ -203,6 +204,12 @@ namespace Aetheria.Enemies
 
         private void FaceDirection(Vector3 dir)
         {
+            if (spriteBillboard != null)
+            {
+                spriteBillboard.SetMotion(rb != null ? rb.linearVelocity : dir * patrolSpeed, chaseSpeed);
+                return;
+            }
+
             if (visualRoot == null || dir.sqrMagnitude < 0.01f) return;
             Quaternion targetRot = Quaternion.LookRotation(dir, Vector3.up);
             visualRoot.rotation = Quaternion.Slerp(visualRoot.rotation, targetRot, Time.fixedDeltaTime * 9f);
