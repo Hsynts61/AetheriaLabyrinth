@@ -1,0 +1,9 @@
+# Aetheria 3D Material Library: RuneKey_3D
+newmtl RuneGold
+Kd 1.0000 0.8200 0.2400
+Ke 0.6000 0.4500 0.0800
+Ks 0.9500 0.9000 0.5000
+Ns 128.00
+d 1.0
+illum 2
+

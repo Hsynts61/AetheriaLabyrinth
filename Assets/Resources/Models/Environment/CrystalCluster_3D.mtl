@@ -1,0 +1,17 @@
+# Aetheria 3D Material Library: CrystalCluster_3D
+newmtl StoneBase
+Kd 0.2000 0.2200 0.3000
+Ke 0.0000 0.0000 0.0000
+Ks 0.2000 0.2000 0.2000
+Ns 24.00
+d 1.0
+illum 2
+
+newmtl CrystalGlow
+Kd 0.2400 0.8800 1.0000
+Ke 0.1800 0.8000 1.0000
+Ks 0.2000 0.2000 0.2000
+Ns 128.00
+d 1.0
+illum 2
+

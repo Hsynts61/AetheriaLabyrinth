@@ -1,0 +1,33 @@
+# Aetheria 3D Material Library: Enemy_ThornStalker
+newmtl AncientStone
+Kd 0.3600 0.3800 0.3700
+Ke 0.0000 0.0000 0.0000
+Ks 0.1500 0.1500 0.1500
+Ns 18.00
+d 1.0
+illum 2
+
+newmtl EmeraldMoss
+Kd 0.2400 0.5400 0.2200
+Ke 0.0000 0.0000 0.0000
+Ks 0.1000 0.2000 0.1000
+Ns 12.00
+d 1.0
+illum 2
+
+newmtl ThornyVine
+Kd 0.2800 0.2000 0.1200
+Ke 0.0000 0.0000 0.0000
+Ks 0.1000 0.1000 0.1000
+Ns 16.00
+d 1.0
+illum 2
+
+newmtl CyanRune
+Kd 0.1600 0.9200 1.0000
+Ke 0.1400 0.8800 1.0000
+Ks 0.2000 0.2000 0.2000
+Ns 128.00
+d 1.0
+illum 2
+

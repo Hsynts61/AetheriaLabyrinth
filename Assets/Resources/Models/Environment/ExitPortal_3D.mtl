@@ -1,0 +1,25 @@
+# Aetheria 3D Material Library: ExitPortal_3D
+newmtl PortalStone
+Kd 0.2600 0.2400 0.3200
+Ke 0.0000 0.0000 0.0000
+Ks 0.2000 0.2000 0.2000
+Ns 32.00
+d 1.0
+illum 2
+
+newmtl PortalGold
+Kd 0.9400 0.7600 0.2600
+Ke 0.3500 0.2400 0.0500
+Ks 0.2000 0.2000 0.2000
+Ns 110.00
+d 1.0
+illum 2
+
+newmtl PortalEnergy
+Kd 0.9800 0.7800 0.3000
+Ke 0.9500 0.7200 0.2500
+Ks 0.2000 0.2000 0.2000
+Ns 128.00
+d 1.0
+illum 2
+

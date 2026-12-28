@@ -112,7 +112,7 @@ namespace Aetheria.Maze
                             activeExitPortal = CreateExitPortal(pos, glowMat, keyMat);
                             break;
                         case 'T':
-                            CreateBiomePillar(pos, wallMat, glowMat, data.accentGlowColor);
+                            CreateBiomePillar(pos, data.levelIndex, wallMat, glowMat, data.accentGlowColor);
                             break;
                         case '^':
                             float phaseOffset = ((r + c) % 3) * 0.95f;
@@ -180,65 +180,90 @@ namespace Aetheria.Maze
 
         private void CreateWallBlock(Vector3 pos, float tileSize, float height, Material wallMat, Material capMat)
         {
-            GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            wall.name = "MazeWall";
-            wall.transform.SetParent(currentMazeRoot.transform, false);
-            wall.transform.position = new Vector3(pos.x, height * 0.5f, pos.z);
-            wall.transform.localScale = new Vector3(tileSize, height, tileSize);
-            wall.GetComponent<Renderer>().sharedMaterial = wallMat;
+            GameObject wallRoot = new GameObject("MazeWall");
+            wallRoot.transform.SetParent(currentMazeRoot.transform, false);
+            wallRoot.transform.position = new Vector3(pos.x, 0f, pos.z);
 
-            // Üst taş kenar / yosun veya altın şerit detayı (okunabilirlik ve derinlik için)
-            GameObject cap = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            cap.name = "WallCap";
-            cap.transform.SetParent(wall.transform, false);
-            cap.transform.localPosition = new Vector3(0f, 0.52f, 0f);
-            cap.transform.localScale = new Vector3(1.03f, 0.08f, 1.03f);
-            Object.Destroy(cap.GetComponent<Collider>());
-            cap.GetComponent<Renderer>().sharedMaterial = capMat;
+            BoxCollider col = wallRoot.AddComponent<BoxCollider>();
+            col.center = new Vector3(0f, height * 0.5f, 0f);
+            col.size = new Vector3(tileSize, height, tileSize);
+
+            GameObject model = CharacterVisualBuilder.Instantiate3DModel(
+                "Models/Environment/MazeWall_3D",
+                wallRoot.transform,
+                Vector3.zero,
+                new Vector3(tileSize, height, tileSize),
+                wallMat,
+                capMat
+            );
+
+            if (model == null)
+            {
+                GameObject fallback = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                fallback.transform.SetParent(wallRoot.transform, false);
+                fallback.transform.localPosition = new Vector3(0f, height * 0.5f, 0f);
+                fallback.transform.localScale = new Vector3(tileSize, height, tileSize);
+                Object.Destroy(fallback.GetComponent<Collider>());
+                fallback.GetComponent<Renderer>().sharedMaterial = wallMat;
+            }
         }
 
-        private void CreateBiomePillar(Vector3 pos, Material baseMat, Material glowMat, Color lightColor)
+        private void CreateBiomePillar(Vector3 pos, int levelIndex, Material baseMat, Material glowMat, Color lightColor)
         {
-            GameObject pillar = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            pillar.name = "BiomeBrazier";
+            GameObject pillar = new GameObject("BiomePillar_3D");
             pillar.transform.SetParent(currentMazeRoot.transform, false);
-            pillar.transform.position = new Vector3(pos.x, 0.65f, pos.z);
-            pillar.transform.localScale = new Vector3(0.55f, 0.65f, 0.55f);
-            pillar.GetComponent<Renderer>().sharedMaterial = baseMat;
+            pillar.transform.position = new Vector3(pos.x, 0f, pos.z);
 
-            GameObject crystal = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            crystal.name = "FlameCrystal";
-            crystal.transform.SetParent(pillar.transform, false);
-            crystal.transform.localPosition = new Vector3(0f, 1.25f, 0f);
-            crystal.transform.localEulerAngles = new Vector3(45f, 45f, 0f);
-            crystal.transform.localScale = new Vector3(0.55f, 0.55f, 0.55f);
-            Object.Destroy(crystal.GetComponent<Collider>());
-            crystal.GetComponent<Renderer>().sharedMaterial = glowMat;
+            CapsuleCollider col = pillar.AddComponent<CapsuleCollider>();
+            col.center = new Vector3(0f, 0.9f, 0f);
+            col.radius = 0.55f;
+            col.height = 1.8f;
+
+            string propPath = levelIndex == 2
+                ? "Models/Environment/CrystalCluster_3D"
+                : "Models/Environment/StoneBrazier_3D";
+
+            CharacterVisualBuilder.Instantiate3DModel(propPath, pillar.transform, Vector3.zero, Vector3.one * 1.25f);
 
             GameObject lightObj = new GameObject("BrazierLight");
             lightObj.transform.SetParent(pillar.transform, false);
-            lightObj.transform.localPosition = new Vector3(0f, 1.8f, 0f);
+            lightObj.transform.localPosition = new Vector3(0f, 1.85f, 0f);
             Light l = lightObj.AddComponent<Light>();
             l.type = LightType.Point;
             l.color = lightColor;
-            l.range = 7.5f;
-            l.intensity = 2.0f;
+            l.range = 8.2f;
+            l.intensity = 2.4f;
         }
 
         private void CreateCollectible(Vector3 pos, CollectibleKind kind, Material mat)
         {
-            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = kind == CollectibleKind.RuneKey ? "RuneKey" : "AetherShard";
+            GameObject go = new GameObject(kind == CollectibleKind.RuneKey ? "RuneKey_3D" : "AetherShard_3D");
             go.transform.SetParent(currentMazeRoot.transform, false);
             go.transform.position = pos;
-            go.transform.localEulerAngles = new Vector3(45f, 45f, 45f);
-            go.transform.localScale = kind == CollectibleKind.RuneKey
-                ? new Vector3(0.46f, 0.72f, 0.46f)
-                : new Vector3(0.32f, 0.42f, 0.32f);
 
-            go.GetComponent<Renderer>().sharedMaterial = mat;
-            Collider col = go.GetComponent<Collider>();
+            SphereCollider col = go.AddComponent<SphereCollider>();
             col.isTrigger = true;
+            col.radius = 0.65f;
+
+            string modelPath = kind == CollectibleKind.RuneKey
+                ? "Models/Environment/RuneKey_3D"
+                : "Models/Environment/AetherShard_3D";
+
+            GameObject model = CharacterVisualBuilder.Instantiate3DModel(
+                modelPath,
+                go.transform,
+                Vector3.zero,
+                Vector3.one * (kind == CollectibleKind.RuneKey ? 1.15f : 1.05f)
+            );
+
+            if (model == null)
+            {
+                GameObject fallback = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                fallback.transform.SetParent(go.transform, false);
+                fallback.transform.localScale = Vector3.one * 0.4f;
+                Object.Destroy(fallback.GetComponent<Collider>());
+                fallback.GetComponent<Renderer>().sharedMaterial = mat;
+            }
 
             CollectibleItem item = go.AddComponent<CollectibleItem>();
             item.kind = kind;
@@ -251,8 +276,8 @@ namespace Aetheria.Maze
                 Light l = lObj.AddComponent<Light>();
                 l.type = LightType.Point;
                 l.color = new Color(1f, 0.80f, 0.22f);
-                l.range = 5.5f;
-                l.intensity = 2.2f;
+                l.range = 6.0f;
+                l.intensity = 2.4f;
             }
         }
 
@@ -338,7 +363,7 @@ namespace Aetheria.Maze
 
         private Transform CreateExitPortal(Vector3 pos, Material glowMat, Material ringMat)
         {
-            GameObject portalRoot = new GameObject("ExitPortal");
+            GameObject portalRoot = new GameObject("ExitPortal_3D");
             portalRoot.transform.SetParent(currentMazeRoot.transform, false);
             portalRoot.transform.position = pos;
 
@@ -349,29 +374,33 @@ namespace Aetheria.Maze
 
             ExitPortal portal = portalRoot.AddComponent<ExitPortal>();
 
-            GameObject basePad = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            basePad.transform.SetParent(portalRoot.transform, false);
-            basePad.transform.localPosition = new Vector3(0f, 0.08f, 0f);
-            basePad.transform.localScale = new Vector3(1.8f, 0.08f, 1.8f);
-            Object.Destroy(basePad.GetComponent<Collider>());
-            basePad.GetComponent<Renderer>().sharedMaterial = ringMat;
+            GameObject arch = CharacterVisualBuilder.Instantiate3DModel(
+                "Models/Environment/ExitPortal_3D",
+                portalRoot.transform,
+                Vector3.zero,
+                Vector3.one * 1.05f
+            );
 
-            GameObject inner = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            inner.transform.SetParent(portalRoot.transform, false);
-            inner.transform.localPosition = new Vector3(0f, 1.15f, 0f);
-            inner.transform.localScale = new Vector3(0.75f, 0.75f, 0.75f);
-            inner.transform.localEulerAngles = new Vector3(45f, 0f, 45f);
-            Object.Destroy(inner.GetComponent<Collider>());
-            inner.GetComponent<Renderer>().sharedMaterial = glowMat;
-            portal.innerRing = inner.transform;
-
-            GameObject outer = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            outer.transform.SetParent(portalRoot.transform, false);
-            outer.transform.localPosition = new Vector3(0f, 1.15f, 0f);
-            outer.transform.localScale = new Vector3(1.15f, 0.14f, 1.15f);
-            Object.Destroy(outer.GetComponent<Collider>());
-            outer.GetComponent<Renderer>().sharedMaterial = ringMat;
-            portal.outerRing = outer.transform;
+            // İçeride dönen enerji kristali
+            GameObject inner = CharacterVisualBuilder.Instantiate3DModel(
+                "Models/Environment/AetherShard_3D",
+                portalRoot.transform,
+                new Vector3(0f, 1.2f, 0f),
+                Vector3.one * 1.45f
+            );
+            if (inner != null)
+            {
+                portal.innerRing = inner.transform;
+            }
+            else if (arch == null)
+            {
+                GameObject fallback = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                fallback.transform.SetParent(portalRoot.transform, false);
+                fallback.transform.localPosition = new Vector3(0f, 1.15f, 0f);
+                Object.Destroy(fallback.GetComponent<Collider>());
+                fallback.GetComponent<Renderer>().sharedMaterial = glowMat;
+                portal.innerRing = fallback.transform;
+            }
 
             GameObject lightObj = new GameObject("PortalLight");
             lightObj.transform.SetParent(portalRoot.transform, false);
@@ -379,8 +408,8 @@ namespace Aetheria.Maze
             Light l = lightObj.AddComponent<Light>();
             l.type = LightType.Point;
             l.color = glowMat.color;
-            l.range = 8.5f;
-            l.intensity = 3.0f;
+            l.range = 9.0f;
+            l.intensity = 3.2f;
 
             return portalRoot.transform;
         }

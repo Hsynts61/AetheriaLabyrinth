@@ -1,0 +1,17 @@
+# Aetheria 3D Material Library: StoneBrazier_3D
+newmtl StoneBase
+Kd 0.4500 0.4600 0.4400
+Ke 0.0000 0.0000 0.0000
+Ks 0.2000 0.2000 0.2000
+Ns 20.00
+d 1.0
+illum 2
+
+newmtl FlameGlow
+Kd 1.0000 0.7500 0.2500
+Ke 1.0000 0.6500 0.1500
+Ks 0.2000 0.2000 0.2000
+Ns 128.00
+d 1.0
+illum 2
+

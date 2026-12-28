@@ -1,0 +1,25 @@
+# Aetheria 3D Material Library: Enemy_AshWisp
+newmtl CharcoalCloak
+Kd 0.1300 0.1300 0.1600
+Ke 0.0000 0.0000 0.0000
+Ks 0.1000 0.1000 0.1500
+Ns 20.00
+d 1.0
+illum 2
+
+newmtl PorcelainMask
+Kd 0.9400 0.9300 0.9000
+Ke 0.0000 0.0000 0.0000
+Ks 0.6000 0.6000 0.6500
+Ns 96.00
+d 1.0
+illum 2
+
+newmtl VioletGlow
+Kd 0.7600 0.2800 1.0000
+Ke 0.7800 0.2400 1.0000
+Ks 0.2000 0.2000 0.2000
+Ns 128.00
+d 1.0
+illum 2
+

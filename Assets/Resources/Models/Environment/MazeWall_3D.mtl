@@ -1,0 +1,17 @@
+# Aetheria 3D Material Library: MazeWall_3D
+newmtl WallBody
+Kd 1.0000 1.0000 1.0000
+Ke 0.0000 0.0000 0.0000
+Ks 0.2000 0.2000 0.2000
+Ns 24.00
+d 1.0
+illum 2
+
+newmtl WallCap
+Kd 0.8500 0.9200 0.8500
+Ke 0.0000 0.0000 0.0000
+Ks 0.2000 0.2000 0.2000
+Ns 32.00
+d 1.0
+illum 2
+
