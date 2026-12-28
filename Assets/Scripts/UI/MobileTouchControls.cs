@@ -112,7 +112,7 @@ namespace Aetheria.UI
 
             if (targetPlayer == null)
             {
-                targetPlayer = FindObjectOfType<PlayerController>();
+                targetPlayer = FindFirstObjectByType<PlayerController>();
                 if (targetPlayer == null) return;
             }
 

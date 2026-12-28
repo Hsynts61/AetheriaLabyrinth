@@ -81,7 +81,7 @@ namespace Aetheria.Player
                 moveInput = Vector3.zero;
                 externalMoveInput = Vector2.zero;
                 externalDashQueued = false;
-                if (rb != null) rb.velocity = Vector3.zero;
+                if (rb != null) rb.linearVelocity = Vector3.zero;
             }
         }
 
@@ -141,14 +141,14 @@ namespace Aetheria.Player
         {
             if (!inputEnabled)
             {
-                rb.velocity = Vector3.zero;
+                rb.linearVelocity = Vector3.zero;
                 return;
             }
 
             if (isDashing)
             {
                 dashTimer -= Time.fixedDeltaTime;
-                rb.velocity = lastMoveDir * dashSpeed;
+                rb.linearVelocity = lastMoveDir * dashSpeed;
 
                 if (dashTimer <= 0f)
                 {
@@ -157,7 +157,7 @@ namespace Aetheria.Player
                 return;
             }
 
-            rb.velocity = moveInput * moveSpeed;
+            rb.linearVelocity = moveInput * moveSpeed;
 
             // Adım sesi
             if (moveInput.sqrMagnitude > 0.1f)

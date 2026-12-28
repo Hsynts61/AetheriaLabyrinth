@@ -93,7 +93,7 @@ namespace Aetheria.Enemies
 
             if (playerTransform == null)
             {
-                PlayerController p = FindObjectOfType<PlayerController>();
+                PlayerController p = FindFirstObjectByType<PlayerController>();
                 if (p != null) playerTransform = p.transform;
             }
 
@@ -110,7 +110,7 @@ namespace Aetheria.Enemies
         {
             if (GameManager.Instance == null || GameManager.Instance.CurrentState != GameState.Playing)
             {
-                rb.velocity = Vector3.zero;
+                rb.linearVelocity = Vector3.zero;
                 return;
             }
 
@@ -137,7 +137,7 @@ namespace Aetheria.Enemies
                     currentSpeed *= 1.65f;
                 }
 
-                rb.velocity = dir * currentSpeed;
+                rb.linearVelocity = dir * currentSpeed;
                 FaceDirection(dir);
             }
             else
@@ -177,7 +177,7 @@ namespace Aetheria.Enemies
                 PickNewPatrolDirection();
             }
 
-            rb.velocity = patrolDirection * patrolSpeed;
+            rb.linearVelocity = patrolDirection * patrolSpeed;
             FaceDirection(patrolDirection);
         }
 
