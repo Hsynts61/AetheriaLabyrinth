@@ -1,0 +1,15 @@
+AETHERIA — YÜKSEK DETAYLI 3D KARAKTER KLASÖRÜ (Tripo3D / Meshy.ai / Mixamo)
+==========================================================================
+
+Tripo3D.ai veya Meshy.ai'den (veya Mixamo'dan) indirdiğiniz gerçek 3D (.fbx veya .glb)
+modelleri bu klasöre aşağıdaki tam isimlerle bırakmanız yeterlidir:
+
+  1. Hero_Lira.fbx          (veya Hero_Lira.glb)
+  2. Enemy_AshWisp.fbx      (veya Enemy_AshWisp.glb)
+  3. Enemy_ThornStalker.fbx (veya Enemy_ThornStalker.glb)
+  4. Enemy_VoidArbiter.fbx  (veya Enemy_VoidArbiter.glb)
+
+Oyun çalıştığında Unity bu klasörü ÖNCELİKLİ olarak kontrol eder:
+- Dosyayı bulursa otomatik olarak boyunu (1.85m) ve zemin hizasını ayarlar.
+- İçinde Mixamo Animator varsa "Speed" ve "IsDashing" parametrelerini otomatik sürer.
+- Dosya yoksa mevcut yedek 3D .obj modelini kullanır.

@@ -33,6 +33,7 @@ namespace Aetheria.Player
         public Transform visualRoot;
         public Light lanternLight;
         public Aetheria.Maze.SpriteBillboard spriteBillboard;
+        public Animator characterAnimator;
 
         private Rigidbody rb;
         private Vector3 moveInput;
@@ -199,7 +200,22 @@ namespace Aetheria.Player
                 visualRoot.rotation = Quaternion.Slerp(visualRoot.rotation, targetRot, Time.deltaTime * rotationSpeed);
             }
 
-            // Yürürken zarif zıplama / nefes alma hareketi
+            // Mixamo / Custom3D Animator varsa Speed ve IsDashing parametrelerini güvenle sür
+            bool hasActiveAnimator = characterAnimator != null && characterAnimator.runtimeAnimatorController != null;
+            if (hasActiveAnimator)
+            {
+                float planarSpeed = rb != null ? new Vector2(rb.linearVelocity.x, rb.linearVelocity.z).magnitude : 0f;
+                foreach (AnimatorControllerParameter param in characterAnimator.parameters)
+                {
+                    if (param.type == AnimatorControllerParameterType.Float && param.name == "Speed")
+                        characterAnimator.SetFloat("Speed", planarSpeed);
+                    else if (param.type == AnimatorControllerParameterType.Bool && param.name == "IsDashing")
+                        characterAnimator.SetBool("IsDashing", isDashing);
+                }
+                return;
+            }
+
+            // Animator yoksa zarif prosedürel yürüyüş / nefes alma hareketi
             float speedFactor = moveInput.magnitude;
             float bob = speedFactor > 0.05f
                 ? Mathf.Abs(Mathf.Sin(Time.time * 11f)) * 0.08f

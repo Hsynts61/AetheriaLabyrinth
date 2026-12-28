@@ -8,10 +8,10 @@ namespace Aetheria.CameraSystem
     /// </summary>
     public class CameraRig : MonoBehaviour
     {
-        [Header("Takip Ayarları")]
-        public Vector3 offset = new Vector3(0f, 14.5f, -9.5f);
-        public float smoothTime = 0.16f;
-        public float lookAheadDistance = 1.4f;
+        [Header("Takip Ayarları (Alçak 3/4 İzometrik Aksiyon)")]
+        public Vector3 offset = new Vector3(0f, 8.2f, -8.8f);
+        public float smoothTime = 0.14f;
+        public float lookAheadDistance = 1.6f;
 
         [Header("Screen Shake")]
         public float maxShakeOffset = 0.55f;

@@ -24,6 +24,7 @@ namespace Aetheria.Enemies
         public Transform visualRoot;
         public Transform rotatingHalo; // VoidArbiter için dönen altın hale
         public Aetheria.Maze.SpriteBillboard spriteBillboard;
+        public Animator characterAnimator;
 
         private Rigidbody rb;
         private Transform playerTransform;
@@ -219,11 +220,26 @@ namespace Aetheria.Enemies
         {
             if (visualRoot == null) return;
 
-            float hoverAmp = archetype == EnemyArchetype.ThornStalker ? 0.04f : 0.13f;
-            float hoverSpeed = archetype == EnemyArchetype.ThornStalker ? 5f : 3.2f;
-            Vector3 pos = visualRoot.localPosition;
-            pos.y = Mathf.Sin(Time.time * hoverSpeed + transform.position.x) * hoverAmp;
-            visualRoot.localPosition = pos;
+            bool hasActiveAnimator = characterAnimator != null && characterAnimator.runtimeAnimatorController != null;
+            if (hasActiveAnimator)
+            {
+                float planarSpeed = rb != null ? new Vector2(rb.linearVelocity.x, rb.linearVelocity.z).magnitude : 0f;
+                foreach (AnimatorControllerParameter param in characterAnimator.parameters)
+                {
+                    if (param.type == AnimatorControllerParameterType.Float && param.name == "Speed")
+                        characterAnimator.SetFloat("Speed", planarSpeed);
+                    else if (param.type == AnimatorControllerParameterType.Bool && param.name == "IsChasing")
+                        characterAnimator.SetBool("IsChasing", isChasing);
+                }
+            }
+            else
+            {
+                float hoverAmp = archetype == EnemyArchetype.ThornStalker ? 0.04f : 0.13f;
+                float hoverSpeed = archetype == EnemyArchetype.ThornStalker ? 5f : 3.2f;
+                Vector3 pos = visualRoot.localPosition;
+                pos.y = Mathf.Sin(Time.time * hoverSpeed + transform.position.x) * hoverAmp;
+                visualRoot.localPosition = pos;
+            }
 
             if (rotatingHalo != null)
             {

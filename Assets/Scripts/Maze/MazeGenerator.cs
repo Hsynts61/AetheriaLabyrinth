@@ -48,22 +48,36 @@ namespace Aetheria.Maze
                 UnityEngine.Camera.main.clearFlags = CameraClearFlags.SolidColor;
             }
 
-            // El çizimi biyom dokularını Resources/Art/Biomes klasöründen yükle
+            // El çizimi biyom dokularını ve kabartma (Normal Map) haritalarını yükle
             Texture2D wallTex = Resources.Load<Texture2D>($"Art/Biomes/Biome{data.levelIndex}_Wall");
+            Texture2D wallNorm = Resources.Load<Texture2D>($"Art/Biomes/Biome{data.levelIndex}_Wall_Normal");
             Texture2D floorTex = Resources.Load<Texture2D>($"Art/Biomes/Biome{data.levelIndex}_Floor");
+            Texture2D floorNorm = Resources.Load<Texture2D>($"Art/Biomes/Biome{data.levelIndex}_Floor_Normal");
 
             Material wallMat = wallTex != null
-                ? CharacterVisualBuilder.CreateTexturedMaterial(wallTex, Color.white, 0.05f, 0.22f)
+                ? CharacterVisualBuilder.CreateTexturedMaterial(wallTex, new Color(0.92f, 0.92f, 0.92f), 0.05f, 0.24f, null, 1f, wallNorm, 1.25f)
                 : CharacterVisualBuilder.CreateStylizedMaterial(data.wallBaseColor, 0.08f, 0.28f);
             Material wallCapMat = wallTex != null
-                ? CharacterVisualBuilder.CreateTexturedMaterial(wallTex, Color.Lerp(Color.white, data.wallAccentColor, 0.38f), 0.12f, 0.35f)
+                ? CharacterVisualBuilder.CreateTexturedMaterial(wallTex, Color.Lerp(Color.white, data.wallAccentColor, 0.42f), 0.10f, 0.32f, null, 1f, wallNorm, 1.15f)
                 : CharacterVisualBuilder.CreateStylizedMaterial(data.wallAccentColor, 0.15f, 0.42f);
             Material floorMatA = floorTex != null
-                ? CharacterVisualBuilder.CreateTexturedMaterial(floorTex, Color.white, 0.04f, 0.24f)
+                ? CharacterVisualBuilder.CreateTexturedMaterial(floorTex, new Color(0.88f, 0.88f, 0.90f), 0.04f, 0.22f, null, 1f, floorNorm, 1.0f)
                 : CharacterVisualBuilder.CreateStylizedMaterial(data.floorBaseColor, 0.05f, 0.30f);
             Material floorMatB = floorTex != null
-                ? CharacterVisualBuilder.CreateTexturedMaterial(floorTex, new Color(0.92f, 0.92f, 0.94f), 0.04f, 0.24f)
+                ? CharacterVisualBuilder.CreateTexturedMaterial(floorTex, new Color(0.80f, 0.80f, 0.84f), 0.04f, 0.22f, null, 1f, floorNorm, 1.0f)
                 : CharacterVisualBuilder.CreateStylizedMaterial(data.floorAltColor, 0.05f, 0.30f);
+
+            // Labirent dışındaki siyah boşluğu kapatan karanlık tapınak çevre zemini
+            GameObject outerGround = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            outerGround.name = "OuterSanctuaryGround";
+            outerGround.transform.SetParent(currentMazeRoot.transform, false);
+            outerGround.transform.position = new Vector3(0f, -0.52f, 0f);
+            outerGround.transform.localScale = new Vector3(14f, 1f, 14f);
+            Object.Destroy(outerGround.GetComponent<Collider>());
+            Material outerMat = CharacterVisualBuilder.CreateTexturedMaterial(floorTex, Color.Lerp(data.fogColor, data.floorAltColor, 0.45f), 0.02f, 0.15f, null, 1f, floorNorm, 0.8f);
+            outerMat.mainTextureScale = new Vector2(18f, 18f);
+            outerGround.GetComponent<Renderer>().sharedMaterial = outerMat;
+
             Material glowMat = CharacterVisualBuilder.CreateStylizedMaterial(data.accentGlowColor, 0.1f, 0.8f, data.accentGlowColor, 2.2f);
             Material shardMat = CharacterVisualBuilder.CreateStylizedMaterial(new Color(0.22f, 0.90f, 1f), 0.2f, 0.9f, new Color(0.18f, 0.85f, 1f), 2.1f);
             Material keyMat = CharacterVisualBuilder.CreateStylizedMaterial(new Color(1f, 0.80f, 0.20f), 0.7f, 0.85f, new Color(1f, 0.72f, 0.14f), 2.4f);

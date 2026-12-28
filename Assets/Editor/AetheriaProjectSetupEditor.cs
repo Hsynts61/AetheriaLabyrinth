@@ -100,6 +100,26 @@ namespace Aetheria.EditorTools
                 importer.filterMode = FilterMode.Bilinear;
                 importer.SaveAndReimport();
             }
+
+            string[] normalPaths =
+            {
+                "Assets/Resources/Art/Biomes/Biome1_Wall_Normal.png",
+                "Assets/Resources/Art/Biomes/Biome1_Floor_Normal.png",
+                "Assets/Resources/Art/Biomes/Biome2_Wall_Normal.png",
+                "Assets/Resources/Art/Biomes/Biome2_Floor_Normal.png",
+                "Assets/Resources/Art/Biomes/Biome3_Wall_Normal.png",
+                "Assets/Resources/Art/Biomes/Biome3_Floor_Normal.png"
+            };
+
+            foreach (string path in normalPaths)
+            {
+                TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (importer == null) continue;
+                importer.textureType = TextureImporterType.NormalMap;
+                importer.wrapMode = TextureWrapMode.Repeat;
+                importer.filterMode = FilterMode.Bilinear;
+                importer.SaveAndReimport();
+            }
         }
 
         private static LevelDataSO LoadOrCreateLevelAsset(string path)
