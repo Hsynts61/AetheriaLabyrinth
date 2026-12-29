@@ -34,6 +34,7 @@ namespace Aetheria.Player
         public Light lanternLight;
         public Aetheria.Maze.SpriteBillboard spriteBillboard;
         public Animator characterAnimator;
+        public ProceduralCharacterAnimator proceduralAnimator;
 
         private Rigidbody rb;
         private Vector3 moveInput;
@@ -198,6 +199,13 @@ namespace Aetheria.Player
             {
                 Quaternion targetRot = Quaternion.LookRotation(lastMoveDir, Vector3.up);
                 visualRoot.rotation = Quaternion.Slerp(visualRoot.rotation, targetRot, Time.deltaTime * rotationSpeed);
+            }
+
+            if (proceduralAnimator != null)
+            {
+                float planarSpeed = rb != null ? new Vector2(rb.linearVelocity.x, rb.linearVelocity.z).magnitude : 0f;
+                proceduralAnimator.SetMotion(planarSpeed, moveSpeed, isDashing);
+                return;
             }
 
             // Mixamo / Custom3D Animator varsa Speed ve IsDashing parametrelerini güvenle sür

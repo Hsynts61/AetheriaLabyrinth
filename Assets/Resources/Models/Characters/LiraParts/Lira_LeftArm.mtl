@@ -1,0 +1,65 @@
+# Aetheria 3D Material Library: Lira_LeftArm
+newmtl CobaltCloak
+Kd 0.1500 0.2800 0.5200
+Ke 0.0000 0.0000 0.0000
+Ks 0.1500 0.2000 0.3000
+Ns 24.00
+d 1.0
+illum 2
+
+newmtl AntiqueGold
+Kd 0.8200 0.6500 0.2600
+Ke 0.0000 0.0000 0.0000
+Ks 0.9000 0.8000 0.4000
+Ns 96.00
+d 1.0
+illum 2
+
+newmtl DarkLeather
+Kd 0.2400 0.1600 0.1100
+Ke 0.0000 0.0000 0.0000
+Ks 0.2000 0.1500 0.1000
+Ns 32.00
+d 1.0
+illum 2
+
+newmtl DarkSlate
+Kd 0.1500 0.1700 0.2200
+Ke 0.0000 0.0000 0.0000
+Ks 0.3000 0.3000 0.3500
+Ns 48.00
+d 1.0
+illum 2
+
+newmtl Skin
+Kd 0.9100 0.7600 0.6400
+Ke 0.0000 0.0000 0.0000
+Ks 0.1000 0.1000 0.1000
+Ns 16.00
+d 1.0
+illum 2
+
+newmtl DarkHair
+Kd 0.1100 0.1000 0.1400
+Ke 0.0000 0.0000 0.0000
+Ks 0.2000 0.2000 0.2500
+Ns 36.00
+d 1.0
+illum 2
+
+newmtl AmberFlame
+Kd 1.0000 0.8000 0.2800
+Ke 1.0000 0.7200 0.1800
+Ks 0.2000 0.2000 0.2000
+Ns 128.00
+d 1.0
+illum 2
+
+newmtl CyanVial
+Kd 0.2000 0.8800 0.9600
+Ke 0.1500 0.8200 0.9600
+Ks 0.2000 0.2000 0.2000
+Ns 128.00
+d 1.0
+illum 2
+

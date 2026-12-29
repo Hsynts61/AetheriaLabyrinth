@@ -236,7 +236,8 @@ namespace Aetheria.Maze
         }
 
         /// <summary>
-        /// Lira, Fener Muhafızı — Custom3D (Tripo3D/Meshy/Mixamo) öncelikli, yoksa dahili 3D .obj + yumuşak fener ışığı.
+        /// Lira, Fener Muhafızı — Custom3D (Tripo3D/Meshy) varsa otomatik ölçekler + canlı yürüme animasyonu bağlar;
+        /// yoksa eklemli 3D Lira (kollar, bacaklar, pelerin, fener ayrı oynar) modelini kurar.
         /// </summary>
         public static PlayerController BuildHeroLira(Vector3 spawnPosition, Transform parent)
         {
@@ -256,10 +257,78 @@ namespace Aetheria.Maze
             controller.visualRoot = visual.transform;
             controller.spriteBillboard = null;
 
-            GameObject model = InstantiateCharacterWithAutoFit("Hero_Lira", visual.transform, 1.90f, 1.18f);
-            if (model != null)
+            ProceduralCharacterAnimator procAnim = root.AddComponent<ProceduralCharacterAnimator>();
+            controller.proceduralAnimator = procAnim;
+
+            // 1. Öncelik: Kullanıcının Custom3D klasörüne attığı Tripo3D / Meshy / Mixamo modeli
+            GameObject customPrefab = Resources.Load<GameObject>("Models/Custom3D/Hero_Lira");
+            if (customPrefab != null)
             {
-                controller.characterAnimator = model.GetComponentInChildren<Animator>();
+                GameObject instance = Object.Instantiate(customPrefab, visual.transform);
+                instance.name = "Hero_Lira_Custom3D";
+                instance.transform.localPosition = Vector3.zero;
+                instance.transform.localRotation = Quaternion.identity;
+                instance.transform.localScale = Vector3.one;
+
+                foreach (Collider c in instance.GetComponentsInChildren<Collider>(true))
+                {
+                    Object.Destroy(c);
+                }
+
+                NormalizeModelBounds(instance, visual.transform, 1.90f);
+
+                Animator anim = instance.GetComponentInChildren<Animator>();
+                controller.characterAnimator = anim;
+                procAnim.unityAnimator = anim;
+                procAnim.InitializeWholeBody(instance.transform);
+                Debug.Log("[Aetheria] Custom3D Hero_Lira yüklendi ve otomatik yürüme animasyonu bağlandı!");
+            }
+            else
+            {
+                // 2. Öncelik: Eklemli 3D Lira (bacaklar, kollar, pelerin ve fener ayrı hareket eder)
+                GameObject torsoPivot = new GameObject("TorsoPivot");
+                torsoPivot.transform.SetParent(visual.transform, false);
+                torsoPivot.transform.localScale = Vector3.one * 1.18f;
+                procAnim.torsoPivot = torsoPivot.transform;
+
+                GameObject torso = Instantiate3DModel("Models/Characters/LiraParts/Lira_Torso", torsoPivot.transform, Vector3.zero, Vector3.one);
+                if (torso != null)
+                {
+                    GameObject leftLeg = new GameObject("LeftLegPivot");
+                    leftLeg.transform.SetParent(torsoPivot.transform, false);
+                    leftLeg.transform.localPosition = new Vector3(-0.14f, 0.68f, 0f);
+                    Instantiate3DModel("Models/Characters/LiraParts/Lira_Leg", leftLeg.transform, Vector3.zero, Vector3.one);
+                    procAnim.leftLegPivot = leftLeg.transform;
+
+                    GameObject rightLeg = new GameObject("RightLegPivot");
+                    rightLeg.transform.SetParent(torsoPivot.transform, false);
+                    rightLeg.transform.localPosition = new Vector3(0.14f, 0.68f, 0f);
+                    Instantiate3DModel("Models/Characters/LiraParts/Lira_Leg", rightLeg.transform, Vector3.zero, Vector3.one);
+                    procAnim.rightLegPivot = rightLeg.transform;
+
+                    GameObject leftArm = new GameObject("LeftArmPivot");
+                    leftArm.transform.SetParent(torsoPivot.transform, false);
+                    leftArm.transform.localPosition = new Vector3(-0.32f, 1.12f, 0f);
+                    Instantiate3DModel("Models/Characters/LiraParts/Lira_LeftArm", leftArm.transform, Vector3.zero, Vector3.one);
+                    procAnim.leftArmPivot = leftArm.transform;
+
+                    GameObject rightArm = new GameObject("RightArmPivot");
+                    rightArm.transform.SetParent(torsoPivot.transform, false);
+                    rightArm.transform.localPosition = new Vector3(0.32f, 1.12f, 0f);
+                    Instantiate3DModel("Models/Characters/LiraParts/Lira_RightArmLantern", rightArm.transform, Vector3.zero, Vector3.one);
+                    procAnim.rightArmPivot = rightArm.transform;
+
+                    GameObject cape = new GameObject("CapePivot");
+                    cape.transform.SetParent(torsoPivot.transform, false);
+                    cape.transform.localPosition = new Vector3(0f, 1.14f, -0.16f);
+                    Instantiate3DModel("Models/Characters/LiraParts/Lira_Cape", cape.transform, Vector3.zero, Vector3.one);
+                    procAnim.capePivot = cape.transform;
+                }
+                else
+                {
+                    GameObject fallback = Instantiate3DModel("Models/Characters/Hero_Lira", visual.transform, Vector3.zero, Vector3.one * 1.18f);
+                    if (fallback != null) procAnim.InitializeWholeBody(fallback.transform);
+                }
             }
 
             // Yumuşak, duvarları patlatmayan sinematik kehribar fener ışığı
