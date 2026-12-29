@@ -151,6 +151,7 @@ namespace Aetheria.Core
         private void LoadLevel(int index, bool startPlayingImmediately)
         {
             Time.timeScale = 1f;
+            EagleVisionController.Instance?.ForceOff();
             if (levels == null || index < 0 || index >= levels.Length)
             {
                 Debug.LogError("[GameManager] Geçersiz bölüm indeksi: " + index);

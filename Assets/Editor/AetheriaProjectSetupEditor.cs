@@ -297,6 +297,7 @@ namespace Aetheria.EditorTools
             MazeGenerator mazeGen = systemsObj.AddComponent<MazeGenerator>();
             systemsObj.AddComponent<ProceduralSFX>();
             systemsObj.AddComponent<GameJuiceManager>();
+            systemsObj.AddComponent<EagleVisionController>();
 
             gm.levels = levels;
             gm.mazeGenerator = mazeGen;

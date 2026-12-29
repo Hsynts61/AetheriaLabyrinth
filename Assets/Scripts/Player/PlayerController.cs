@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using Aetheria.Audio;
+using Aetheria.CameraSystem;
 using Aetheria.Core;
 using Aetheria.Juice;
 using Aetheria.UI;
@@ -8,21 +9,27 @@ using Aetheria.UI;
 namespace Aetheria.Player
 {
     /// <summary>
-    /// Lira (Fener Muhafızı) karakter kontrolcüsü.
-    /// Sabit zaman adımlı (FixedUpdate) fizik hareketi, Dash (Atılma) mekaniği,
-    /// girdi tamponlama (input buffering), fener ışığı titreşimi ve hasar sonrası kısa dokunulmazlık içerir.
+    /// Assassin's Creed II (ac2-movement-and-feel) standardına göre tasarlanmış Lira kontrolcüsü:
+    /// - 3 Kademeli Ağırlıklı Hareket: Low-Profile Yürüyüş (Ctrl), Normal Koşu (WASD), High-Profile Sprint (Shift)
+    /// - Akrobatik Takla / Vault Dodge (Space) — girdi tamponlamalı ve hasarsız
+    /// - Kartal Görüşü (E veya V) kısayolu
+    /// - Düşman algılama mesafesini dinamik etkileyen Gizlilik/Gürültü katsayısı
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     [RequireComponent(typeof(CapsuleCollider))]
     public class PlayerController : MonoBehaviour
     {
-        [Header("Hareket")]
-        public float moveSpeed = 6.2f;
-        public float rotationSpeed = 14f;
+        [Header("AC II 3 Kademeli Hareket")]
+        public float walkSpeed = 2.5f;        // Low-Profile (Ctrl) — sessiz, gizli
+        public float moveSpeed = 5.4f;        // Standart Koşu (WASD)
+        public float sprintSpeed = 8.0f;      // High-Profile Sprint (Shift)
+        public float acceleration = 32f;      // Ağırlıklı ivmelenme
+        public float deceleration = 38f;      // Ağırlıklı duruş
+        public float rotationSpeed = 13f;
 
-        [Header("Fener Atılması (Dash)")]
-        public float dashSpeed = 15.5f;
-        public float dashDuration = 0.16f;
+        [Header("Akrobatik Vault / Takla Dodge (Space)")]
+        public float dashSpeed = 14.2f;
+        public float dashDuration = 0.22f;
         public float dashCooldown = 1.35f;
         public float dashBufferTime = 0.14f;
 
@@ -38,25 +45,43 @@ namespace Aetheria.Player
 
         private Rigidbody rb;
         private Vector3 moveInput;
+        private Vector3 currentVelocity;
         private Vector3 lastMoveDir = Vector3.forward;
         private Vector2 externalMoveInput;
         private bool externalDashQueued;
 
         private bool inputEnabled = true;
         private bool isDashing;
+        private bool isSprinting;
+        private bool isLowProfile;
         private float dashTimer;
         private float dashCooldownTimer;
         private float dashBufferTimer;
 
         private bool isInvulnerable;
         private float stepTimer;
-        private float baseLanternIntensity = 3.2f;
+        private float baseLanternIntensity = 1.75f;
         private Renderer[] cachedRenderers;
 
         public float DashCooldownNormalized =>
             dashCooldown <= 0f ? 1f : 1f - Mathf.Clamp01(dashCooldownTimer / dashCooldown);
 
         public bool IsDashing => isDashing;
+        public bool IsSprinting => isSprinting && moveInput.sqrMagnitude > 0.05f;
+        public bool IsLowProfile => isLowProfile;
+
+        /// <summary>
+        /// AC II Gizlilik Katsayısı: Low-Profile (-40% algılanma), Normal (1.0), Sprint (+30% algılanma).
+        /// </summary>
+        public float DetectionNoiseMultiplier
+        {
+            get
+            {
+                if (isDashing || IsSprinting) return 1.30f;
+                if (isLowProfile) return 0.60f;
+                return 1.0f;
+            }
+        }
 
         private void Awake()
         {
@@ -82,8 +107,11 @@ namespace Aetheria.Player
             if (!enabled)
             {
                 moveInput = Vector3.zero;
+                currentVelocity = Vector3.zero;
                 externalMoveInput = Vector2.zero;
                 externalDashQueued = false;
+                isSprinting = false;
+                isLowProfile = false;
                 if (rb != null) rb.linearVelocity = Vector3.zero;
             }
         }
@@ -102,16 +130,11 @@ namespace Aetheria.Player
             UpdateLanternFlicker();
 
             if (dashCooldownTimer > 0f)
-            {
                 dashCooldownTimer = Mathf.Max(0f, dashCooldownTimer - Time.deltaTime);
-            }
 
             if (dashBufferTimer > 0f)
-            {
                 dashBufferTimer = Mathf.Max(0f, dashBufferTimer - Time.deltaTime);
-            }
 
-            // HUD'daki Dash barını güncelle
             UIManager.Instance?.UpdateDashBar(DashCooldownNormalized);
 
             if (!inputEnabled) return;
@@ -126,7 +149,18 @@ namespace Aetheria.Player
                 lastMoveDir = moveInput.normalized;
             }
 
-            if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.LeftShift) || externalDashQueued)
+            // AC II Low-Profile (Ctrl) & High-Profile Sprint (Shift)
+            isLowProfile = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+            isSprinting = !isLowProfile && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
+
+            // Kartal Görüşü (Eagle Vision) — E veya V
+            if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.V))
+            {
+                EagleVisionController.Instance?.ToggleEagleVision();
+            }
+
+            // Akrobatik Vault / Roll-Dodge — Space (veya mobil Dash butonu)
+            if (Input.GetKeyDown(KeyCode.Space) || externalDashQueued)
             {
                 dashBufferTimer = dashBufferTime;
                 externalDashQueued = false;
@@ -134,7 +168,14 @@ namespace Aetheria.Player
 
             if (dashBufferTimer > 0f && !isDashing && dashCooldownTimer <= 0f)
             {
-                StartDash();
+                StartVaultDodge();
+            }
+
+            // Dinamik Kamera FOV & Stance güncelle
+            if (GameManager.Instance != null && GameManager.Instance.cameraRig != null)
+            {
+                bool eagleActive = EagleVisionController.Instance != null && EagleVisionController.Instance.IsActive;
+                GameManager.Instance.cameraRig.SetStanceState(IsSprinting || isDashing, isLowProfile, eagleActive);
             }
 
             UpdateVisualAnimation();
@@ -151,7 +192,8 @@ namespace Aetheria.Player
             if (isDashing)
             {
                 dashTimer -= Time.fixedDeltaTime;
-                rb.linearVelocity = lastMoveDir * dashSpeed;
+                currentVelocity = lastMoveDir * dashSpeed;
+                rb.linearVelocity = currentVelocity;
 
                 if (dashTimer <= 0f)
                 {
@@ -160,21 +202,27 @@ namespace Aetheria.Player
                 return;
             }
 
-            rb.linearVelocity = moveInput * moveSpeed;
+            float targetSpeed = isLowProfile ? walkSpeed : (isSprinting ? sprintSpeed : moveSpeed);
+            Vector3 targetVelocity = moveInput * targetSpeed;
+            float rate = moveInput.sqrMagnitude > 0.01f ? acceleration : deceleration;
 
-            // Adım sesi
-            if (moveInput.sqrMagnitude > 0.1f)
+            currentVelocity = Vector3.MoveTowards(currentVelocity, targetVelocity, rate * Time.fixedDeltaTime);
+            rb.linearVelocity = currentVelocity;
+
+            // Kademeye göre adım sesi ritmi
+            float planarSpd = new Vector2(currentVelocity.x, currentVelocity.z).magnitude;
+            if (planarSpd > 0.4f)
             {
                 stepTimer -= Time.fixedDeltaTime;
                 if (stepTimer <= 0f)
                 {
-                    ProceduralSFX.Instance?.PlayFootstep();
-                    stepTimer = 0.34f;
+                    if (!isLowProfile) ProceduralSFX.Instance?.PlayFootstep();
+                    stepTimer = isSprinting ? 0.24f : (isLowProfile ? 0.48f : 0.34f);
                 }
             }
         }
 
-        private void StartDash()
+        private void StartVaultDodge()
         {
             isDashing = true;
             dashTimer = dashDuration;
@@ -182,14 +230,14 @@ namespace Aetheria.Player
             dashBufferTimer = 0f;
 
             ProceduralSFX.Instance?.PlayDash();
-            GameJuiceManager.Instance?.SpawnBurst(transform.position + Vector3.up * 0.6f, new Color(1f, 0.78f, 0.3f), 12);
+            GameJuiceManager.Instance?.SpawnBurst(transform.position + Vector3.up * 0.45f, new Color(1f, 0.80f, 0.35f), 14);
         }
 
         private void UpdateVisualAnimation()
         {
             if (spriteBillboard != null)
             {
-                spriteBillboard.SetMotion(rb != null ? rb.linearVelocity : Vector3.zero, moveSpeed);
+                spriteBillboard.SetMotion(rb != null ? rb.linearVelocity : Vector3.zero, sprintSpeed);
                 return;
             }
 
@@ -201,18 +249,17 @@ namespace Aetheria.Player
                 visualRoot.rotation = Quaternion.Slerp(visualRoot.rotation, targetRot, Time.deltaTime * rotationSpeed);
             }
 
+            float planarSpeed = rb != null ? new Vector2(rb.linearVelocity.x, rb.linearVelocity.z).magnitude : 0f;
+
             if (proceduralAnimator != null)
             {
-                float planarSpeed = rb != null ? new Vector2(rb.linearVelocity.x, rb.linearVelocity.z).magnitude : 0f;
-                proceduralAnimator.SetMotion(planarSpeed, moveSpeed, isDashing);
+                proceduralAnimator.SetMotionAC2(planarSpeed, moveSpeed, sprintSpeed, IsSprinting, isLowProfile, isDashing, dashDuration);
                 return;
             }
 
-            // Mixamo / Custom3D Animator varsa Speed ve IsDashing parametrelerini güvenle sür
             bool hasActiveAnimator = characterAnimator != null && characterAnimator.runtimeAnimatorController != null;
             if (hasActiveAnimator)
             {
-                float planarSpeed = rb != null ? new Vector2(rb.linearVelocity.x, rb.linearVelocity.z).magnitude : 0f;
                 foreach (AnimatorControllerParameter param in characterAnimator.parameters)
                 {
                     if (param.type == AnimatorControllerParameterType.Float && param.name == "Speed")
@@ -220,25 +267,14 @@ namespace Aetheria.Player
                     else if (param.type == AnimatorControllerParameterType.Bool && param.name == "IsDashing")
                         characterAnimator.SetBool("IsDashing", isDashing);
                 }
-                return;
             }
-
-            // Animator yoksa zarif prosedürel yürüyüş / nefes alma hareketi
-            float speedFactor = moveInput.magnitude;
-            float bob = speedFactor > 0.05f
-                ? Mathf.Abs(Mathf.Sin(Time.time * 11f)) * 0.08f
-                : Mathf.Sin(Time.time * 2.5f) * 0.025f;
-
-            Vector3 localPos = visualRoot.localPosition;
-            localPos.y = bob;
-            visualRoot.localPosition = localPos;
         }
 
         private void UpdateLanternFlicker()
         {
             if (lanternLight == null) return;
             float noise = Mathf.PerlinNoise(Time.time * 6.5f, 1.7f);
-            lanternLight.intensity = baseLanternIntensity + (noise - 0.5f) * 0.45f;
+            lanternLight.intensity = baseLanternIntensity + (noise - 0.5f) * 0.35f;
         }
 
         public void TakeDamage(Vector3 sourcePos)
@@ -247,7 +283,6 @@ namespace Aetheria.Player
 
             GameManager.Instance?.DamagePlayer(transform.position + Vector3.up * 0.8f);
 
-            // Hafif geri itme (knockback)
             Vector3 pushDir = (transform.position - sourcePos);
             pushDir.y = 0f;
             if (pushDir.sqrMagnitude > 0.001f)
